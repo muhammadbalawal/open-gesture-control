@@ -2,7 +2,7 @@
 //
 //   openscad -D 'part="none"' -D 'piece="c3_pcb"' -o c3_pcb.stl assembly.scad
 
-include <knobless.scad>
+include <open-gesture-control.scad>
 part = "none";
 
 piece = "all";   // "all", "params" or one name from the list at the bottom

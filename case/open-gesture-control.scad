@@ -1,11 +1,11 @@
-// knobless case: a closed box with a flat back for double-sided tape.
+// Open Gesture Control case: a closed box with a flat back for double-sided tape.
 //
 // Two printed parts, no screws, no clips. PLA snaps instead of bending, so the back plate holds
 // by crush ribs. The USB-C socket and two rails hold the ESP32-C3. Two pegs hold the sensor.
 //
 // Print the shell front face down and the back plate flat. No supports.
 //
-//   openscad -D 'part="shell"' -o stl/shell.stl knobless.scad
+//   openscad -D 'part="shell"' -o stl/shell.stl open-gesture-control.scad
 
 part = "both";   // "shell", "back", "both", "fit_test"
 

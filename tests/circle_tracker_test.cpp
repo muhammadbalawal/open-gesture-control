@@ -1,4 +1,4 @@
-#include "../firmware/knobless/circle_tracker.h"
+#include "../firmware/open-gesture-control/circle_tracker.h"
 
 #include <cstdio>
 #include <cstdlib>

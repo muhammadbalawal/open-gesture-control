@@ -23,7 +23,7 @@ const Command kPreviousTrack = {"swipe_left", "previous_track", KEY_MEDIA_PREVIO
 const Command kPlayPause = {"wave", "play_pause", KEY_MEDIA_PLAY_PAUSE};
 
 RevEng_PAJ7620 sensor;
-BleKeyboard phone("knobless", "balawal", 100);
+BleKeyboard phone("Open Gesture", "balawal", 100);
 CircleTracker tracker;
 unsigned long quietUntil = 0;
 

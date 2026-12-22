@@ -1,6 +1,6 @@
-# knobless
+# Open Gesture Control
 
-A volume knob with no knob. A small box sticks next to the car radio. You circle a finger in front of it and the volume moves.
+Some BMWs let you circle a finger in the air to change the volume. This does the same in a car that never had it. A small box sticks next to the radio, and you can build one yourself.
 
 It is a Bluetooth keyboard that only has media keys. It pairs with your phone, so it works in any car that plays audio from your phone, and nothing in the car is opened or cut.
 
@@ -36,7 +36,7 @@ Leave the sensor's INT pin empty.
 
 ## Put the code on it
 
-The quick way needs no tools. Get `knobless.bin` from the project page, open [Espressif's flasher](https://espressif.github.io/esptool-js/) in Chrome or Edge, connect to the board, and program the file at address `0x0`.
+The quick way needs no tools. Get `open-gesture-control.bin` from the project page, open [Espressif's flasher](https://espressif.github.io/esptool-js/) in Chrome or Edge, connect to the board, and program the file at address `0x0`.
 
 To build it yourself, set up the libraries once:
 
@@ -57,7 +57,7 @@ Then plug in the board and run:
 make flash
 ```
 
-Pair your phone with "knobless". It reconnects by itself after that.
+Pair your phone with "Open Gesture". It reconnects by itself after that.
 
 If the upload fails, unplug the board, hold BOOT, plug it back in and run `make flash` again.
 
@@ -67,7 +67,7 @@ Press the box shut and tape it to the dash. The sensor reads from 5 to 15 cm awa
 
 ## How it counts a circle
 
-The sensor can recognise a circle, but it reports it after the hand stops. A knob has to move while the hand moves. So `firmware/knobless/circle_tracker.h` reads the hand's position 100 times a second and adds up how far its direction of travel turns. The size and speed of the circle don't matter. Every 120° is one click. The first click waits for 240°, which keeps swipes from changing the volume.
+The sensor can recognise a circle, but it reports it after the hand stops. The volume has to move while the hand moves. So `firmware/open-gesture-control/circle_tracker.h` reads the hand's position 100 times a second and adds up how far its direction of travel turns. The size and speed of the circle don't matter. Every 120° is one click. The first click waits for 240°, which keeps swipes from changing the volume.
 
 `make test` runs the tracker on your computer against generated circles and the recordings in `tests/recordings`.
 
@@ -75,7 +75,7 @@ The sensor can recognise a circle, but it reports it after the hand stops. A kno
 
 24 × 47 × 18 mm, two parts, no screws. Print the files in `case/stl` flat, without supports. Print `fit_test.stl` first. It is only the front 8 mm of the shell, enough to check that both boards fit.
 
-The gap between the sensor's two holes (`hole_sep` in `case/knobless.scad`) was read off a photo. Measure yours. Run `make stl` after a change.
+The gap between the sensor's two holes (`hole_sep` in `case/open-gesture-control.scad`) was read off a photo. Measure yours. Run `make stl` after a change.
 
 PLA softens near 60 °C, and dashboards in a [2018 study](https://news.asu.edu/20180516-discoveries-asu-study-hot-cars-can-hit-deadly-temperatures-within-one-hour) averaged 69 °C after an hour in the sun. Print it in PETG or ASA if the car parks outside.
 
@@ -90,7 +90,7 @@ This opens a live view of the hand at http://127.0.0.1:8766. Stop it before you 
 ## Files
 
 ```
-firmware/knobless    the sketch and the circle tracker
+firmware/open-gesture-control    the sketch and the circle tracker
 firmware/patches     the pairing fix for the BLE keyboard library
 case                 OpenSCAD source and printable STLs
 tools                the live monitor

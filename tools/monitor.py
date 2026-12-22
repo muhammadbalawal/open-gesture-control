@@ -117,7 +117,7 @@ def handler_for(listeners: Listeners) -> type[BaseHTTPRequestHandler]:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Live view of the knobless board.")
+    parser = argparse.ArgumentParser(description="Live view of the Open Gesture Control board.")
     parser.add_argument("--record", type=Path, help="append every event to this file")
     parser.add_argument("--http-port", type=int, default=8766)
     options = parser.parse_args()
