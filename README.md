@@ -1,13 +1,13 @@
 # knobless
 
-A volume knob with no knob. A small box sticks next to the car radio. You circle your hand in front of it and the volume moves.
+A volume knob with no knob. A small box sticks next to the car radio. You circle a finger in front of it and the volume moves.
 
 It is a Bluetooth keyboard that only has media keys. It pairs with your phone, so it works in any car that plays audio from your phone, and nothing in the car is opened or cut.
 
-| Hand | Phone |
+| Move | Phone |
 | --- | --- |
-| circle right | volume up, one click per 120° |
-| circle left | volume down |
+| circle a finger right | volume up, one click per 120° |
+| circle a finger left | volume down |
 | swipe right | next track |
 | swipe left | previous track |
 | wave | play or pause |
@@ -18,9 +18,10 @@ It is a Bluetooth keyboard that only has media keys. It pairs with your phone, s
 
 - ESP32-C3 SuperMini
 - GY-PAJ7620 gesture sensor
-- 4 short wires
+- 4 short, thin wires
 - about 10 g of filament
-- a USB-C cable and a 12 V socket adapter
+- a USB-C cable and a 12 V USB charger
+- double-sided tape
 
 ## Wiring
 
@@ -33,20 +34,22 @@ It is a Bluetooth keyboard that only has media keys. It pairs with your phone, s
 
 Leave the sensor's INT pin empty.
 
-## Firmware
+## Put the code on it
 
-The BLE keyboard library asks for a pairing mode that needs a screen, so phones connect and then ignore every key. The patch in `firmware/patches` switches it to plain pairing.
+The quick way needs no tools. Get `knobless.bin` from the project page, open [Espressif's flasher](https://espressif.github.io/esptool-js/) in Chrome or Edge, connect to the board, and program the file at address `0x0`.
+
+To build it yourself, set up the libraries once:
 
 ```bash
 arduino-cli core install esp32:esp32@2.0.17
 arduino-cli lib install "RevEng PAJ7620@1.5.0"
 
-cd ~/Documents/Arduino/libraries
-git clone https://github.com/T-vK/ESP32-BLE-Keyboard
-cd ESP32-BLE-Keyboard
-git checkout b7aaf9b
-git apply ~/Documents/github/knobless/firmware/patches/ble-keyboard-pairing.patch
+git clone https://github.com/T-vK/ESP32-BLE-Keyboard ~/Documents/Arduino/libraries/ESP32-BLE-Keyboard
+git -C ~/Documents/Arduino/libraries/ESP32-BLE-Keyboard checkout b7aaf9b
+git -C ~/Documents/Arduino/libraries/ESP32-BLE-Keyboard apply "$PWD/firmware/patches/ble-keyboard-pairing.patch"
 ```
+
+The patch matters. Without it the library asks for a pairing mode that needs a screen, and phones connect but ignore every key.
 
 Then plug in the board and run:
 
@@ -58,16 +61,13 @@ Pair your phone with "knobless". It reconnects by itself after that.
 
 If the upload fails, unplug the board, hold BOOT, plug it back in and run `make flash` again.
 
+## Put it in the car
+
+Press the box shut and tape it to the dash. The sensor reads from 5 to 15 cm away, so pick a flat spot with clear space in front. On a 2013 Civic the right side of the console, under the vent, is in reach. Run the cable to the 12 V socket.
+
 ## How it counts a circle
 
-The sensor can recognise a circle, but it reports it after the hand stops. A knob has to move while the hand moves. So `firmware/knobless/circle_tracker.h` reads the hand's position 100 times a second and adds up how far its direction of travel turns. Every 120° is one click. The first click waits for 240°, which keeps swipes from changing the volume.
-
-An earlier version measured the angle around the centre of the last 0.6 seconds of movement. These are the two versions on the same input:
-
-| Test | Around the centre | Direction of travel |
-| --- | --- | --- |
-| 6 simulated circles at 3 s each, 18 clicks expected | 9 | 17 |
-| false clicks in 53 recorded swipes and stray hands | 5 | 2 |
+The sensor can recognise a circle, but it reports it after the hand stops. A knob has to move while the hand moves. So `firmware/knobless/circle_tracker.h` reads the hand's position 100 times a second and adds up how far its direction of travel turns. The size and speed of the circle don't matter. Every 120° is one click. The first click waits for 240°, which keeps swipes from changing the volume.
 
 `make test` runs the tracker on your computer against generated circles and the recordings in `tests/recordings`.
 
