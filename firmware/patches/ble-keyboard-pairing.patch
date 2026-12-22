@@ -1,0 +1,16 @@
+--- a/BleKeyboard.cpp
++++ b/BleKeyboard.cpp
+@@ -127,7 +127,12 @@
+ #else
+ 
+   BLESecurity* pSecurity = new BLESecurity();
+-  pSecurity->setAuthenticationMode(ESP_LE_AUTH_REQ_SC_MITM_BOND);
++  // Plain bonding ("Just Works"). The original SC+MITM mode can't finish on boards
++  // with no screen/keypad, so phones connect but ignore the keys (issues #357, #285).
++  pSecurity->setAuthenticationMode(ESP_LE_AUTH_BOND);
++  pSecurity->setCapability(ESP_IO_CAP_NONE);
++  pSecurity->setInitEncryptionKey(ESP_BLE_ENC_KEY_MASK | ESP_BLE_ID_KEY_MASK);
++  pSecurity->setRespEncryptionKey(ESP_BLE_ENC_KEY_MASK | ESP_BLE_ID_KEY_MASK);
+ 
+ #endif // USE_NIMBLE
+ 

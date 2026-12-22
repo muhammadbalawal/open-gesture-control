@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>knobless monitor</title>
+<style>
+  :root { --ink: #1e1e1c; --muted: #6b6a66; --line: #ebebea; --hand: #d9742a; }
+  body { margin: 0 auto; max-width: 640px; padding: 48px 20px; color: var(--ink); font: 16px/1.6 system-ui, sans-serif; }
+  h1 { margin: 0; font: 400 2.4rem/1.1 Georgia, serif; }
+  #state { margin: 6px 0 24px; color: var(--muted); }
+  canvas { display: block; width: 100%; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 8px; }
+  ol { list-style: none; margin: 20px 0 0; padding: 0; }
+  li { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  li span { color: var(--muted); }
+</style>
+<h1>knobless</h1>
+<p id="state">looking for the board</p>
+<canvas id="view" width="1200" height="1200"></canvas>
+<ol id="presses"></ol>
+<script type="module">
+  const SENSOR_RANGE = 3700;
+  const TRAIL_LENGTH = 30;
+  const PRESSES_SHOWN = 8;
+  const HAND = "#d9742a";
+
+  const state = document.querySelector("#state");
+  const presses = document.querySelector("#presses");
+  const canvas = document.querySelector("#view");
+  const paint = canvas.getContext("2d");
+  let trail = [];
+
+  // Drawn mirrored, because the sensor faces the driver.
+  const toCanvas = ({ x, y }) => [
+    (1 - x / SENSOR_RANGE) * canvas.width,
+    (y / SENSOR_RANGE) * canvas.height,
+  ];
+
+  function draw() {
+    paint.clearRect(0, 0, canvas.width, canvas.height);
+    if (trail.length === 0) return;
+    paint.strokeStyle = paint.fillStyle = HAND;
+    paint.lineWidth = 8;
+    paint.lineJoin = "round";
+    paint.beginPath();
+    for (const point of trail) paint.lineTo(...toCanvas(point));
+    paint.stroke();
+    paint.beginPath();
+    paint.arc(...toCanvas(trail.at(-1)), 24, 0, 2 * Math.PI);
+    paint.fill();
+  }
+
+  function addPress({ gesture, action, sent }) {
+    const row = document.createElement("li");
+    const result = document.createElement("span");
+    result.textContent = `${action.replace("_", " ")}, ${sent ? "sent" : "phone not connected"}`;
+    row.append(gesture.replaceAll("_", " "), result);
+    presses.prepend(row);
+    while (presses.children.length > PRESSES_SHOWN) presses.lastChild.remove();
+  }
+
+  const handlers = {
+    hand(point) {
+      trail = [...trail, point].slice(-TRAIL_LENGTH);
+      draw();
+    },
+    hand_left() {
+      trail = [];
+      draw();
+    },
+    gesture: addPress,
+    status({ phone }) {
+      state.textContent = phone ? "phone connected" : "board ready, phone not connected";
+    },
+    sensor_missing() {
+      state.textContent = "the board can't find the sensor, check the four wires";
+    },
+    unplugged() {
+      state.textContent = "looking for the board";
+    },
+  };
+
+  new EventSource("/events").onmessage = ({ data }) => {
+    const message = JSON.parse(data);
+    handlers[message.event]?.(message);
+  };
+</script>
+</html>
