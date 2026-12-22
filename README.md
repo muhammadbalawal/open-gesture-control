@@ -19,7 +19,7 @@ It is a Bluetooth keyboard that only has media keys. It pairs with your phone, s
 - ESP32-C3 SuperMini
 - GY-PAJ7620 gesture sensor
 - 4 short wires
-- about 9 g of filament
+- about 10 g of filament
 - a USB-C cable and a 12 V socket adapter
 
 ## Wiring
@@ -66,7 +66,7 @@ An earlier version measured the angle around the centre of the last 0.6 seconds 
 
 | Test | Around the centre | Direction of travel |
 | --- | --- | --- |
-| 6 circles at 3 s each, 18 clicks expected | 9 | 17 |
+| 6 simulated circles at 3 s each, 18 clicks expected | 9 | 17 |
 | false clicks in 53 recorded swipes and stray hands | 5 | 2 |
 
 `make test` runs the tracker on your computer against generated circles and the recordings in `tests/recordings`.
