@@ -40,7 +40,8 @@ flash: firmware
 	arduino-cli upload --port $(PORT) --fqbn $(BOARD) --input-dir build/firmware
 
 # One file with the bootloader, the partition table and the sketch, to flash at address 0x0.
-image: ESPTOOL = $(firstword $(wildcard $(addprefix $(ESP32)/tools/esptool_py/*/,esptool.py esptool)))
+image: ESPTOOL_FOLDER = $(ESP32)/tools/esptool_py/*
+image: ESPTOOL = $(or $(addprefix python3 ,$(wildcard $(ESPTOOL_FOLDER)/esptool.py)),$(wildcard $(ESPTOOL_FOLDER)/esptool))
 image: firmware
 	$(ESPTOOL) --chip esp32c3 merge_bin -o $(IMAGE) \
 		--flash_mode dio --flash_freq 80m --flash_size 4MB \
