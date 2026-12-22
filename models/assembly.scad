@@ -5,7 +5,7 @@
 include <open-gesture-control.scad>
 part = "none";
 
-piece = "all";   // "all", "params" or one name from the list at the bottom
+piece = "all";   // "all" or one name from the list at the bottom
 
 module dash() translate([0, 0, D + plate_t]) rotate([0, 180, 0]) children();
 
@@ -40,9 +40,9 @@ module c3_red() translate([-2.75, 0.55, 0]) cube([5.5, 1.5, 0.05]);
 module c3_led() translate([4.3 - 0.5, 11.2 - 0.25, 0]) cube([1.0, 0.5, 0.4]);
 
 // GY-PAJ7620: x runs from the hole edge to the header, z = 0 is the component side
-y_he = sensor_y + chip_u;
-z0s  = front_t + sb_stand;
-module s_place() multmatrix([[0, -1, 0, 0], [-1, 0, 0, y_he], [0, 0, -1, z0s], [0, 0, 0, 1]]) children();
+sensor_edge_y = sensor_y + chip_u;
+sensor_face_z = front_t + sb_stand;
+module s_place() multmatrix([[0, -1, 0, 0], [-1, 0, 0, sensor_edge_y], [0, 0, -1, sensor_face_z], [0, 0, 0, 1]]) children();
 
 module s_pcb() difference() {
   translate([0, -sb_v / 2, -sb_pcb]) cube([sb_u, sb_v, sb_pcb]);
@@ -77,9 +77,3 @@ show("s_chip") s_place() s_chip();
 show("s_lens") s_place() s_lens();
 show("s_dark") s_place() s_dark();
 show("s_gold") s_place() s_gold();
-
-if (piece == "params")
-  echo(str("PARAMS {\"H\":", D + plate_t, ",\"L\":", L, ",\"W\":", W, ",\"sensor_y\":", sensor_y,
-           ",\"peg_y\":", peg_y, ",\"hole_sep\":", hole_sep, ",\"usb_z\":", D + plate_t - usb_cz,
-           ",\"chip_top\":", D + plate_t - (z0s - 1.68), ",\"ring\":", ring_r[1],
-           ",\"tube_top\":", D + plate_t - sb_back - 0.1, ",\"c3_y0\":", c3_y0, "}"));

@@ -1,49 +1,63 @@
+# Arduino libraries go in build/arduino, so this never touches the ones you already have.
+export ARDUINO_DIRECTORIES_USER := $(CURDIR)/build/arduino
+
 BOARD := esp32:esp32:esp32c3:CDCOnBoot=cdc
-PORT ?= $(firstword $(wildcard /dev/cu.usbmodem*))
-STLS := case/stl/shell.stl case/stl/back.stl case/stl/fit_test.stl
+CORE_VERSION := 2.0.17
+PORT ?= $(firstword $(wildcard /dev/cu.usbmodem* /dev/ttyACM*))
 
-PARTS := shell back c3_pcb c3_metal c3_dark c3_gold c3_led s_pcb s_chip s_lens s_dark s_gold
-SITE ?= ../portfolio/public/open-gesture-control
-
-ESP32 := $(HOME)/Library/Arduino15/packages/esp32
+SKETCH := firmware/open-gesture-control
+COMPILED := build/firmware/open-gesture-control.ino
 IMAGE := build/open-gesture-control.bin
+KEYBOARD := $(ARDUINO_DIRECTORIES_USER)/libraries/ESP32-BLE-Keyboard
 
-.PHONY: test firmware flash image monitor stl parts site
+CASE := models/open-gesture-control.scad
+STLS := $(addprefix models/stl/,shell.stl back.stl fit_test.stl)
+PIECES := shell back c3_pcb c3_metal c3_dark c3_gold c3_led s_pcb s_chip s_lens s_dark s_gold
+
+.PHONY: test setup firmware flash image monitor stl pieces
 
 test:
 	@mkdir -p build
 	$(CXX) -std=c++11 -Wall -Wextra -Werror tests/circle_tracker_test.cpp -o build/circle_tracker_test
 	./build/circle_tracker_test
 
+setup: $(KEYBOARD)
+	arduino-cli core install esp32:esp32@$(CORE_VERSION)
+	arduino-cli lib install "RevEng PAJ7620@1.5.0"
+
+$(KEYBOARD):
+	git clone --quiet https://github.com/T-vK/ESP32-BLE-Keyboard $@
+	git -C $@ checkout --quiet b7aaf9b
+	git -C $@ apply $(CURDIR)/firmware/patches/ble-keyboard-pairing.patch
+
 firmware:
-	arduino-cli compile --fqbn $(BOARD) --output-dir build/firmware firmware/open-gesture-control
+	arduino-cli compile --fqbn $(BOARD) --output-dir build/firmware $(SKETCH)
 
 flash: firmware
 	arduino-cli upload --port $(PORT) --fqbn $(BOARD) --input-dir build/firmware
 
+# One file with the bootloader, the partition table and the sketch, to flash at address 0x0.
+image: ESP32 = $(shell arduino-cli config get directories.data)/packages/esp32
+image: ESPTOOL = $(firstword $(wildcard $(addprefix $(ESP32)/tools/esptool_py/*/,esptool esptool.py)))
 image: firmware
-	$(firstword $(wildcard $(ESP32)/tools/esptool_py/*/esptool)) --chip esp32c3 merge_bin -o $(IMAGE) \
+	$(ESPTOOL) --chip esp32c3 merge_bin -o $(IMAGE) \
 		--flash_mode dio --flash_freq 80m --flash_size 4MB \
-		0x0 build/firmware/open-gesture-control.ino.bootloader.bin \
-		0x8000 build/firmware/open-gesture-control.ino.partitions.bin \
-		0xe000 $(ESP32)/hardware/esp32/2.0.17/tools/partitions/boot_app0.bin \
-		0x10000 build/firmware/open-gesture-control.ino.bin
+		0x0 $(COMPILED).bootloader.bin \
+		0x8000 $(COMPILED).partitions.bin \
+		0xe000 $(ESP32)/hardware/esp32/$(CORE_VERSION)/tools/partitions/boot_app0.bin \
+		0x10000 $(COMPILED).bin
 
 monitor:
 	uv run tools/monitor.py
 
 stl: $(STLS)
 
-case/stl/%.stl: case/open-gesture-control.scad
+models/stl/%.stl: $(CASE)
 	openscad --export-format binstl -D 'part="$*"' -o $@ $<
 
-parts: $(PARTS:%=build/parts/%.stl)
+# Every piece of the finished box as its own file, for 3D scenes.
+pieces: $(PIECES:%=build/pieces/%.stl)
 
-build/parts/%.stl: case/assembly.scad case/open-gesture-control.scad
+build/pieces/%.stl: models/assembly.scad $(CASE)
 	@mkdir -p $(@D)
 	openscad --export-format binstl -D 'piece="$*"' -o $@ $<
-
-site: stl image
-	mkdir -p $(SITE)
-	cp $(STLS) case/open-gesture-control.scad $(IMAGE) $(SITE)
-	git archive --format zip --prefix open-gesture-control/ -o $(abspath $(SITE))/open-gesture-control.zip HEAD

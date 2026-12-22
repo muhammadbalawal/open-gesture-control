@@ -93,7 +93,7 @@ module sensor_window() translate([0, sensor_y, -0.01]) hull() {
   translate([0, 0, front_t + 0.02]) linear_extrude(0.01) rrect(win_in, 1);
 }
 
-module knob_rings() for (r = ring_r)
+module finger_rings() for (r = ring_r)
   translate([0, sensor_y, -1]) linear_extrude(ring_d + 1)
     difference() { circle(r = r + ring_w / 2); circle(r = r - ring_w / 2); }
 
@@ -125,7 +125,7 @@ module shell() {
     }
     translate([0, 0, front_t]) linear_extrude(D) outline(-wall);
     sensor_window();
-    knob_rings();
+    finger_rings();
     usb_opening();
   }
   board_supports();

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 400" font-family="system-ui, sans-serif" font-size="17">
+  <title>Sensor VIN to board 3.3, GND to G, SCL to 3, SDA to 4</title>
+  <rect width="800" height="400" rx="12" fill="#f6f5f1"/>
+
+  <g fill="none" stroke-width="5" stroke-linecap="round">
+    <path d="M272 158C400 158 400 122 548 122" stroke="#c8372d"/>
+    <path d="M272 126C400 126 400 158 548 158" stroke="#1e1e1c"/>
+    <path d="M272 222C400 222 400 194 548 194" stroke="#2f7d5b"/>
+    <path d="M272 190C400 190 400 230 548 230" stroke="#d9a21b"/>
+  </g>
+
+  <rect x="90" y="64" width="194" height="280" rx="8" fill="#1e1e1c"/>
+  <rect x="140" y="44" width="94" height="74" rx="8" fill="#b9b9b5"/>
+  <rect x="150" y="196" width="60" height="60" rx="3" fill="#3a3a37" transform="rotate(45 180 226)"/>
+  <g fill="#d9b15c">
+    <circle cx="102" cy="94" r="6"/><circle cx="102" cy="126" r="6"/><circle cx="102" cy="158" r="6"/><circle cx="102" cy="190" r="6"/>
+    <circle cx="102" cy="222" r="6"/><circle cx="102" cy="254" r="6"/><circle cx="102" cy="286" r="6"/><circle cx="102" cy="318" r="6"/>
+    <circle cx="272" cy="94" r="6"/><circle cx="272" cy="126" r="6"/><circle cx="272" cy="158" r="6"/><circle cx="272" cy="190" r="6"/>
+    <circle cx="272" cy="222" r="6"/><circle cx="272" cy="254" r="6"/><circle cx="272" cy="286" r="6"/><circle cx="272" cy="318" r="6"/>
+  </g>
+  <g fill="#fff" text-anchor="end">
+    <text x="260" y="100" opacity=".55">5V</text><text x="260" y="132">G</text><text x="260" y="164">3.3</text><text x="260" y="196">4</text>
+    <text x="260" y="228">3</text><text x="260" y="260" opacity=".55">2</text><text x="260" y="292" opacity=".55">1</text><text x="260" y="324" opacity=".55">0</text>
+  </g>
+
+  <rect x="536" y="94" width="176" height="200" rx="8" fill="#55228a"/>
+  <circle cx="686" cy="124" r="17" fill="#f6f5f1"/><circle cx="686" cy="264" r="17" fill="#f6f5f1"/>
+  <rect x="636" y="166" width="62" height="56" rx="3" fill="#1e1e1c"/>
+  <circle cx="654" cy="194" r="7" fill="#55555f"/><circle cx="680" cy="194" r="7" fill="#55555f"/>
+  <g fill="#d9b15c">
+    <circle cx="548" cy="122" r="6"/><circle cx="548" cy="158" r="6"/><circle cx="548" cy="194" r="6"/><circle cx="548" cy="230" r="6"/><circle cx="548" cy="266" r="6"/>
+  </g>
+  <g fill="#fff">
+    <text x="562" y="128">VIN</text><text x="562" y="164">GND</text><text x="562" y="200">SCL</text><text x="562" y="236">SDA</text><text x="562" y="272" opacity=".55">INT</text>
+  </g>
+
+  <g fill="#1e1e1c" text-anchor="middle">
+    <text x="187" y="374">ESP32-C3 SuperMini</text>
+    <text x="624" y="374">GY-PAJ7620</text>
+  </g>
+</svg>
