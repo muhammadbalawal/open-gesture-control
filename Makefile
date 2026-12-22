@@ -1,6 +1,7 @@
 # Arduino libraries go in build/arduino, so this never touches the ones you already have.
 export ARDUINO_DIRECTORIES_USER := $(CURDIR)/build/arduino
 
+ESP32 = $(shell arduino-cli config get directories.data)/packages/esp32
 BOARD := esp32:esp32:esp32c3:CDCOnBoot=cdc
 CORE_VERSION := 2.0.17
 PORT ?= $(firstword $(wildcard /dev/cu.usbmodem* /dev/ttyACM*))
@@ -30,14 +31,15 @@ $(KEYBOARD):
 	git -C $@ checkout --quiet b7aaf9b
 	git -C $@ apply $(CURDIR)/firmware/patches/ble-keyboard-pairing.patch
 
+# The compiler writes source paths into the firmware. The prefix map keeps your home folder out of it.
 firmware:
-	arduino-cli compile --fqbn $(BOARD) --output-dir build/firmware $(SKETCH)
+	arduino-cli compile --fqbn $(BOARD) --output-dir build/firmware \
+		--build-property "compiler.cpp.extra_flags=-fmacro-prefix-map=$(ESP32)=esp32" $(SKETCH)
 
 flash: firmware
 	arduino-cli upload --port $(PORT) --fqbn $(BOARD) --input-dir build/firmware
 
 # One file with the bootloader, the partition table and the sketch, to flash at address 0x0.
-image: ESP32 = $(shell arduino-cli config get directories.data)/packages/esp32
 image: ESPTOOL = $(firstword $(wildcard $(addprefix $(ESP32)/tools/esptool_py/*/,esptool.py esptool)))
 image: firmware
 	$(ESPTOOL) --chip esp32c3 merge_bin -o $(IMAGE) \
